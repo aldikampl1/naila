@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2027 — Catatan Kecil</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-blue: #D8ECFA;
+      --card-blue: #F4FAFF;
+      --accent-blue: #A7D3F5;
+      --deep-blue: #2B547E;
+      --ink: #344E6B;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      color: var(--ink);
+      background-color: var(--bg-blue);
+      background-image:
+        radial-gradient(#b6dbf7 1.5px, transparent 1.5px),
+        radial-gradient(#e7f4ff 1.5px, #D8ECFA 1.5px);
+      background-size: 32px 32px;
+      background-position: 0 0, 16px 16px;
+      overflow-x: hidden;
+    }
+
+    h1, h2, h3, .font-cute {
+      font-family: 'Fredoka', sans-serif;
+    }
+
+    /* Efek kertas & selotip masking tape */
+    .tape {
+      position: absolute;
+      top: -12px;
+      left: 50%;
+      transform: translateX(-50%) rotate(-2deg);
+      width: 84px;
+      height: 24px;
+      background: rgba(167, 211, 245, 0.72);
+      border: 1px dashed rgba(255, 255, 255, 0.85);
+      box-shadow: 0 2px 6px rgba(43, 84, 126, 0.1);
+      z-index: 10;
+    }
+
+    .scrap-card {
+      background: var(--card-blue);
+      border: 2px solid #FFFFFF;
+      box-shadow: 0 12px 28px rgba(43, 84, 126, 0.1);
+    }
+
+    /* Polaroid Styling */
+    .polaroid {
+      background: #FFFFFF;
+      padding: 12px 12px 20px 12px;
+      box-shadow: 0 10px 25px rgba(43, 84, 126, 0.12);
+      border-radius: 6px;
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+    .polaroid:hover {
+      transform: rotate(0deg) translateY(-4px) scale(1.02) !important;
+      box-shadow: 0 16px 32px rgba(43, 84, 126, 0.18);
+      z-index: 20;
+    }
+    .polaroid-caption:focus {
+      outline: 2px dashed var(--accent-blue);
+      background: #F4FAFF;
+      border-radius: 6px;
+    }
+
+    /* Amplop interaktif */
+    .envelope-box {
+      transition: transform 0.2s ease;
+    }
+    .envelope-box:hover {
+      transform: translateY(-3px);
+    }
+
+    /* Canvas confetti */
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 50;
+    }
+  </style>
+</head>
+<body class="min-h-screen py-10 px-4 sm:px-6 relative">
+  <canvas id="confetti-canvas"></canvas>
+
+  <main class="max-w-3xl mx-auto space-y-12 relative z-10">
+    <!-- 1. HERO & COUNTDOWN -->
+    <section class="scrap-card rounded-3xl p-7 sm:p-10 text-center relative">
+      <div class="tape"></div>
+      <div class="inline-flex items-center gap-2 bg-white px-4 py-1.5 rounded-full shadow-sm text-xs font-semibold text-[#3C6E9C] mb-4">
+        <span>☁️</span>
+        <span>2027</span>
+      </div>
+      <h1 class="text-3xl sm:text-5xl font-bold text-[#2B547E] leading-tight mb-3">
+        Happy New Year,<br />aldika mpl 1.
+      </h1>
+      <p class="text-sm sm:text-base text-[#507294] max-w-md mx-auto mb-7">
+        
+      </p>
+
+      <!-- Countdown Pills -->
+      <div class="flex flex-wrap justify-center gap-3 sm:gap-4 mb-6">
+        <div class="bg-white rounded-2xl px-4 py-3 min-w-[72px] shadow-sm border border-[#E2F0FB]">
+          <div id="cd-days" class="font-cute text-2xl sm:text-3xl font-bold text-[#2B547E]">00</div>
+          <div class="text-[11px] font-medium text-[#6B8DAD]">hari</div>
+        </div>
+        <div class="bg-white rounded-2xl px-4 py-3 min-w-[72px] shadow-sm border border-[#E2F0FB]">
+          <div id="cd-hours" class="font-cute text-2xl sm:text-3xl font-bold text-[#2B547E]">00</div>
+          <div class="text-[11px] font-medium text-[#6B8DAD]">jam</div>
+        </div>
+        <div class="bg-white rounded-2xl px-4 py-3 min-w-[72px] shadow-sm border border-[#E2F0FB]">
+          <div id="cd-minutes" class="font-cute text-2xl sm:text-3xl font-bold text-[#2B547E]">00</div>
+          <div class="text-[11px] font-medium text-[#6B8DAD]">menit</div>
+        </div>
+        <div class="bg-white rounded-2xl px-4 py-3 min-w-[72px] shadow-sm border border-[#E2F0FB]">
+          <div id="cd-seconds" class="font-cute text-2xl sm:text-3xl font-bold text-[#2B547E]">00</div>
+          <div class="text-[11px] font-medium text-[#6B8DAD]">detik</div>
+        </div>
+      </div>
+
+      <button id="confetti-btn" class="inline-flex items-center gap-2 bg-[#A7D3F5] hover:bg-[#93C7F0] text-[#21466B] font-cute font-semibold px-6 py-2.5 rounded-full shadow-sm transition active:scale-95">
+        <span>✨</span>
+        <span>happy new year!!!</span>
+      </button>
+    </section>
+
+    <!-- 2. AMPLOP CATATAN INTERAKTIF -->
+    <section class="scrap-card rounded-3xl p-6 sm:p-8 relative">
+      <div class="tape" style="transform: translateX(-50%) rotate(2deg);"></div>
+      <div class="flex items-center justify-between gap-4 mb-4">
+        <h2 class="text-xl sm:text-2xl font-bold text-[#2B547E]">notes</h2>
+      </div>
+
+      <div id="envelope-toggle" class="envelope-box cursor-pointer bg-white border-2 border-dashed border-[#A7D3F5] rounded-2xl p-6 text-center">
+        <div class="text-3xl mb-2">✉️</div>
+        <p class="font-cute text-base font-semibold text-[#2B547E]">tap here for the notes</p>
+        <p class="text-xs text-[#6B8DAD] mt-1">IS NOT A CONFESSION I SWEAR</p>
+      </div>
+
+      <div id="letter-content" class="hidden bg-white rounded-2xl p-6 shadow-sm border border-[#E2F0FB] space-y-3 mt-3">
+        <p id="letter-text" class="text-sm sm:text-base leading-relaxed text-[#344E6B] whitespace-pre-line">As the year comes to an end, I've been thinking about how much it meant to have you in my life. You joined my journey so quietly, but you've made such a lasting impact on me. I'm not sure what next year will bring, but I really hope it includes more honest talks and more moments where we just get each other. Wishing you a great December and an even better New Year..</p>
+        <div class="pt-2 flex justify-end">
+          <button id="close-letter-btn" class="text-xs font-semibold text-[#6B8DAD] hover:text-[#2B547E]">Tutup lagi</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- . 3 FOTO POLAROID -->
+    
+   
+        <!-- Polaroid 1 -->
+        <section class="space-y-6">
+  <div class="text-center">
+    <h2 class="text-2xl sm:text-3xl font-bold text-[#2B547E]">a glimpse of us</h2>
+  </div>
+
+  <div class="grid grid-cols-1 sm:grid-cols-3 gap-6 sm:gap-5 items-start">
+    <!-- Polaroid 1 -->
+    <div class="polaroid relative" style="transform: rotate(-2.5deg);">
+      <div class="tape" style="width: 64px; height: 18px; top: -9px;"></div>
+      <div class="aspect-square bg-[#E8F4FD] rounded overflow-hidden">
+        <img id="img-1" src="IMG-20261127-WA0073.jpg" class="w-full h-full object-cover" alt="Foto 1" /
+      </div>
+      <p id="cap-1" class="font-cute text-sm text-center text-[#2B547E] mt-3 px-1 py-0.5">
+        
+      </p>
+    </div>
+
+    <!-- Polaroid 2 -->
+    <div class="polaroid relative sm:mt-4" style="transform: rotate(1.8deg);">
+      <div class="tape" style="width: 64px; height: 18px; top: -9px; transform: translateX(-50%) rotate(3deg);"></div>
+      <div class="aspect-square bg-[#E8F4FD] rounded overflow-hidden">
+        <img id="img-2" src="photosignature_01M97HXSMHMTJ0E7XVR5S3EB0S_original_7.jpg" class="w-full h-full object-cover" alt="Foto 2" />
+      </div>
+      <p id="cap-2" class="font-cute text-sm text-center text-[#2B547E] mt-3 px-1 py-0.5">
+        
+      </p>
+    </div>
+
+    <!-- Polaroid 3 -->
+    <div class="polaroid relative" style="transform: rotate(-1.5deg);">
+      <div class="tape" style="width: 64px; height: 18px; top: -9px; transform: translateX(-50%) rotate(-4deg);"></div>
+      <div class="aspect-square bg-[#E8F4FD] rounded overflow-hidden">
+        <img id="img-3" src="IMG-20261210-WA0143.jpg" class="w-full h-full object-cover" alt="Foto 3" />
+      </div>
+      <p id="cap-3" class="font-cute text-sm text-center text-[#2B547E] mt-3 px-1 py-0.5">
+        
+      </p>
+    </div>
+  </div>
+</section>
+
+    <!-- 4. MINI-QUIZ PENUTUP -->
+    <section class="scrap-card rounded-3xl p-7 sm:p-9 text-center relative overflow-hidden">
+      <div class="tape"></div>
+      <h2 class="text-xl sm:text-2xl font-bold text-[#2B547E] mb-2">
+        last question
+      </h2>
+      <p class="text-sm sm:text-base text-[#507294] mb-6">
+        We'll still be friends, right?
+      </p>
+      <div id="quiz-area" class="flex justify-center items-center gap-4 relative min-h-[52px]">
+        <button id="yes-btn" class="bg-[#2B547E] hover:bg-[#1F3F60] text-white font-cute font-semibold px-7 py-2.5 rounded-full shadow-sm transition active:scale-95">
+          yep
+        </button>
+        <button id="no-btn" class="bg-white hover:bg-[#F1F5F9] text-[#507294] border border-[#CBE4F8] font-cute font-semibold px-6 py-2.5 rounded-full shadow-sm transition">
+          nope
+        </button>
+      </div>
+      <p id="quiz-reply" class="hidden mt-5 font-cute text-base sm:text-lg text-[#2B547E] font-semibold">
+        YEAY THANK U FOR BEING MY FRIEND.
+      </p>
+    </section>
+
+    <footer class="text-center text-xs text-[#6B8DAD] pb-6">
+      dibuat santai buat penutup tahun • 2026 → 2027
+    </footer>
+  </main>
+
+  <!-- MODAL EDIT CATATAN -->
+  <div id="edit-modal" class="fixed inset-0 bg-[#1B3752]/40 backdrop-blur-sm hidden items-center justify-center p-4 z-50">
+    <div class="bg-[#F4FAFF] border-2 border-white rounded-3xl p-6 w-full max-w-md shadow-xl">
+      <h3 class="font-cute text-lg font-bold text-[#2B547E] mb-3">Edit catatan</h3>
+      <textarea id="edit-textarea" rows="5" class="w-full rounded-2xl border border-[#CBE4F8] p-3 text-sm text-[#344E6B] focus:outline-none focus:ring-2 focus:ring-[#A7D3F5]"></textarea>
+      <div class="flex justify-end gap-2 mt-4">
+        <button id="cancel-edit-btn" class="px-4 py-2 text-xs font-semibold text-[#6B8DAD] hover:text-[#2B547E]">Batal</button>
+        <button id="save-edit-btn" class="px-5 py-2 text-xs font-semibold bg-[#2B547E] text-white rounded-full hover:bg-[#1F3F60]">Simpan</button>
+      </div>
+    </div>
+  </div>
+  <script>
+    // 1. COUNTDOWN KE 1 JANUARI 2027
+    const targetDate = new Date("2027-01-01T00:00:00").getTime();
+    const cdDays = document.getElementById("cd-days");
+    const cdHours = document.getElementById("cd-hours");
+    const cdMinutes = document.getElementById("cd-minutes");
+    const cdSeconds = document.getElementById("cd-seconds");
+
+    function updateCountdown() {
+      const now = new Date().getTime();
+      const diff = targetDate - now;
+      if (!cdDays || !cdHours || !cdMinutes || !cdSeconds) return;
+
+      if (diff <= 0) {
+        cdDays.textContent = "00";
+        cdHours.textContent = "00";
+        cdMinutes.textContent = "00";
+        cdSeconds.textContent = "00";
+        return;
+      }
+
+      const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+      const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+      const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+      const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+
+      cdDays.textContent = String(days).padStart(2, "0");
+      cdHours.textContent = String(hours).padStart(2, "0");
+      cdMinutes.textContent = String(minutes).padStart(2, "0");
+      cdSeconds.textContent = String(seconds).padStart(2, "0");
+    }
+    updateCountdown();
+    setInterval(updateCountdown, 1000);
+
+    // 2. AMPLOP & MODAL EDIT CATATAN
+    const envelopeToggle = document.getElementById("envelope-toggle");
+    const letterContent = document.getElementById("letter-content");
+    const closeLetterBtn = document.getElementById("close-letter-btn");
+    const editLetterBtn = document.getElementById("edit-letter-btn");
+    const editModal = document.getElementById("edit-modal");
+    const editTextarea = document.getElementById("edit-textarea");
+    const cancelEditBtn = document.getElementById("cancel-edit-btn");
+    const saveEditBtn = document.getElementById("save-edit-btn");
+    const letterText = document.getElementById("letter-text");
+
+    const savedLetter = localStorage.getItem("ny2027_letter");
+    if (savedLetter && letterText) letterText.textContent = savedLetter;
+
+    if (envelopeToggle && letterContent) {
+      envelopeToggle.addEventListener("click", () => {
+        envelopeToggle.classList.add("hidden");
+        letterContent.classList.remove("hidden");
+        launchConfetti(40);
+      });
+    }
+
+    if (closeLetterBtn && envelopeToggle && letterContent) {
+      closeLetterBtn.addEventListener("click", () => {
+        letterContent.classList.add("hidden");
+        envelopeToggle.classList.remove("hidden");
+      });
+    }
+
+    if (editLetterBtn && editModal && editTextarea && letterText) {
+      editLetterBtn.addEventListener("click", () => {
+        editTextarea.value = letterText.textContent.trim();
+        editModal.classList.remove("hidden");
+        editModal.classList.add("flex");
+      });
+    }
+
+    if (cancelEditBtn && editModal) {
+      cancelEditBtn.addEventListener("click", () => {
+        editModal.classList.add("hidden");
+        editModal.classList.remove("flex");
+      });
+    }
+
+    if (saveEditBtn && editModal && editTextarea && letterText) {
+      saveEditBtn.addEventListener("click", () => {
+        const val = editTextarea.value.trim();
+        if (val) {
+          letterText.textContent = val;
+          localStorage.setItem("ny2027_letter", val);
+        }
+        editModal.classList.add("hidden");
+        editModal.classList.remove("flex");
+      });
+    }
+
+    // 3. UPLOAD & SIMPAN 3 FOTO POLAROID
+    document.querySelectorAll(".photo-input").forEach((input) => {
+      const idx = input.getAttribute("data-index");
+      const img = document.getElementById(`img-${idx}`);
+      const placeholder = document.getElementById(`placeholder-${idx}`);
+
+      const savedImg = localStorage.getItem(`ny2027_photo_${idx}`);
+      if (savedImg && img && placeholder) {
+        img.src = savedImg;
+        img.classList.remove("hidden");
+        placeholder.classList.add("hidden");
+      }
+
+      input.addEventListener("change", (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const dataUrl = ev.target.result;
+          img.src = dataUrl;
+          img.classList.remove("hidden");
+          placeholder.classList.add("hidden");
+          try {
+            localStorage.setItem(`ny2027_photo_${idx}`, dataUrl);
+          } catch (err) {
+            // Abaikan jika ukuran foto melebihi kuota localStorage
+          }
+        };
+        reader.readAsDataURL(file);
+      });
+    });
+
+    // Simpan caption Polaroid
+    [1, 2, 3].forEach((idx) => {
+      const cap = document.getElementById(`cap-${idx}`);
+      if (!cap) return;
+      const savedCap = localStorage.getItem(`ny2027_cap_${idx}`);
+      if (savedCap) cap.textContent = savedCap;
+      cap.addEventListener("input", () => {
+        localStorage.setItem(`ny2027_cap_${idx}`, cap.textContent);
+      });
+    });
+
+    // 4. MINI-QUIZ TOMBOL KABUR
+    const yesBtn = document.getElementById("yes-btn");
+    const noBtn = document.getElementById("no-btn");
+    const quizReply = document.getElementById("quiz-reply");
+
+    if (noBtn) {
+      const moveNoBtn = () => {
+        const x = (Math.random() - 0.5) * 140;
+        const y = (Math.random() - 0.5) * 60;
+        noBtn.style.transform = `translate(${x}px, ${y}px)`;
+      };
+      noBtn.addEventListener("mouseenter", moveNoBtn);
+      noBtn.addEventListener("click", moveNoBtn);
+    }
+
+    if (yesBtn && quizReply) {
+      yesBtn.addEventListener("click", () => {
+        quizReply.classList.remove("hidden");
+        if (noBtn) noBtn.classList.add("hidden");
+        launchConfetti(90);
+      });
+    }
+
+    // 5. CONFETTI PASTEL
+    const canvas = document.getElementById("confetti-canvas");
+    const ctx = canvas.getContext("2d");
+    let pieces = [];
+    const colors = ["#A7D3F5", "#FFFFFF", "#7AB8EB", "#CBE4F8", "#FFD6E0", "#FFF3B0"];
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener("resize", resizeCanvas);
+    resizeCanvas();
+
+    function launchConfetti(count = 70) {
+      for (let i = 0; i < count; i++) {
+        pieces.push({
+          x: Math.random() * canvas.width,
+          y: -10 - Math.random() * 100,
+          w: 6 + Math.random() * 6,
+          h: 6 + Math.random() * 6,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          vx: (Math.random() - 0.5) * 3,
+          vy: 2 + Math.random() * 3.5,
+          rot: Math.random() * 360,
+          vrot: (Math.random() - 0.5) * 8,
+        });
+      }
+    }
+
+    function animateConfetti() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      pieces.forEach((p, i) => {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.rot += p.vrot;
+        ctx.save();
+        ctx.translate(p.x, p.y);
+        ctx.rotate((p.rot * Math.PI) / 180);
+        ctx.fillStyle = p.color;
+        ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+        ctx.restore();
+        if (p.y > canvas.height + 20) pieces.splice(i, 1);
+      });
+      requestAnimationFrame(animateConfetti);
+    }
+    animateConfetti();
+
+    const confettiBtn = document.getElementById("confetti-btn");
+    if (confettiBtn) {
+      confettiBtn.addEventListener("click", () => launchConfetti(80));
+    }
+  </script>
+</body>
+</html>
